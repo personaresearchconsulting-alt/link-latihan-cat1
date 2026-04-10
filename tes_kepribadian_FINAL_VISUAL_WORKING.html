@@ -1,0 +1,339 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tes Kepribadian Reflektif</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f9f5ff;
+      color: #333;
+      padding: 20px;
+    }
+    #app {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 20px;
+    }
+    button {
+      background-color: #8b5cf6;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      margin: 10px 5px 0 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .navigation-numbers {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+      gap: 4px;
+      margin-top: 20px;
+    }
+    .nav-number {
+      padding: 6px;
+      border-radius: 6px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12px;
+      background-color: #ddd;
+    }
+    .nav-number.answered { background-color: #4ade80; color: white; }
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 12px;
+      color: #888;
+    }
+  </style>
+
+<style>
+input[type="radio"]:checked + span {
+  background-color: #e0e7ff;
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 6px;
+  display: inline-block;
+}
+</style>
+
+
+<style>
+input[type="radio"]:checked + span {
+  background-color: #e0e7ff;
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 6px;
+  display: inline-block;
+}
+</style>
+
+</head>
+<body>
+  <div id="app">
+    <div id="login">
+      <h2>Masukkan Password untuk Memulai Tes</h2>
+      <input type="text" id="passwordInput" placeholder="Password" onkeydown="if(event.key === 'Enter') checkPassword();">
+      <button onclick="checkPassword()">Mulai</button>
+      <p id="loginError" style="color:red; display:none;"></p>
+    </div>
+
+    <div id="quiz" style="display:none;">
+      <div id="timer" style="text-align:right; font-weight:bold; margin-bottom:10px;">Sisa waktu: <span id="countdown">60:00</span></div>
+      <div id="questionBox"></div>
+      <div id="navigation">
+        <button onclick="prevQuestion()">Sebelumnya</button>
+        <button onclick="nextQuestion()">Berikutnya</button>
+        <button onclick="showResult()">Selesai</button>
+      </div>
+      <div class="navigation-numbers" id="numberNav"></div>
+      <div id="result" style="margin-top:30px;"></div>
+    </div>
+
+    <div class="footer">Create by: yeari.psi@outlook.com || Psychology Humanity</div>
+  </div>
+
+<script>
+const correctPassword = "psikologihumanity";
+let currentQuestion = 0;
+let answers = [];
+let questions = [
+{ text: "Saya pribadi tetap tenang walau dalam tekanan tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya merasa tenang menghadapi ketidakpastian.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya fleksibel dalam menerima perubahan mendadak.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku hanya membantu jika diminta secara langsung.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku merasa tidak berkewajiban menolong orang lain.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku yakin dengan keputusan yang saya ambil meskipun orang lain meragukan.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya sulit menerima aturan baru.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku membantu orang lain bahkan saat saya sibuk.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi membantu orang lain bahkan saat saya sibuk.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi sulit menerima aturan baru.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya khawatir orang lain menilai saya tidak kompeten.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya cepat menyesuaikan diri dalam situasi baru.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya tidak suka rutinitas yang terganggu.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku merasa tidak berkewajiban menolong orang lain.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku sulit menerima aturan baru.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku tetap tenang walau dalam tekanan tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi sulit menahan diri saat emosi muncul.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya tidak yakin bisa sukses seperti orang lain.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya pribadi cenderung menunda membantu jika itu menyulitkan saya.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku cenderung menunda membantu jika itu menyulitkan saya.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya pribadi khawatir orang lain menilai saya tidak kompeten.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya tetap tenang walau dalam tekanan tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Diriku sulit menerima aturan baru.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya pribadi merasa tenang menghadapi ketidakpastian.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi merasa tenang menghadapi ketidakpastian.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya merasa mampu menghadapi tantangan besar.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku tidak suka rutinitas yang terganggu.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku cepat menyesuaikan diri dalam situasi baru.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi merasa tenang menghadapi ketidakpastian.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya sering menyesal karena bereaksi spontan.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku yakin dengan keputusan yang saya ambil meskipun orang lain meragukan.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya merasa puas saat bisa meringankan beban orang lain.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi yakin dengan keputusan yang saya ambil meskipun orang lain meragukan.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku tetap tenang walau dalam tekanan tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi khawatir orang lain menilai saya tidak kompeten.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku mudah merasa tidak nyaman dengan perubahan lingkungan.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku merasa mampu menghadapi tantangan besar.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi tetap percaya diri meski hasil belum terlihat.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya membantu orang lain bahkan saat saya sibuk.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi tetap tenang walau dalam tekanan tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya merasa tidak berkewajiban menolong orang lain.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya berpikir sebelum bereaksi saat emosi tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku sering menawarkan bantuan tanpa diminta.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi fleksibel dalam menerima perubahan mendadak.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Diriku sulit menerima aturan baru.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya pribadi sering menyesal karena bereaksi spontan.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya tetap percaya diri meski hasil belum terlihat.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku merasa puas saat bisa meringankan beban orang lain.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku mudah terpancing untuk membalas ketika disakiti.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku yakin dengan keputusan yang saya ambil meskipun orang lain meragukan.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi sulit menahan diri saat emosi muncul.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya pribadi sulit menahan diri saat emosi muncul.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku khawatir orang lain menilai saya tidak kompeten.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku membantu orang lain bahkan saat saya sibuk.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Diriku tetap percaya diri meski hasil belum terlihat.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi berpikir sebelum bereaksi saat emosi tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Diriku khawatir orang lain menilai saya tidak kompeten.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku tidak yakin bisa sukses seperti orang lain.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku berpikir sebelum bereaksi saat emosi tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Diriku yakin dengan keputusan yang saya ambil meskipun orang lain meragukan.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi mudah terpancing untuk membalas ketika disakiti.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya mudah merasa tidak nyaman dengan perubahan lingkungan.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku cepat menyesuaikan diri dalam situasi baru.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku merasa mampu menghadapi tantangan besar.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi merasa tidak berkewajiban menolong orang lain.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku merasa tenang menghadapi ketidakpastian.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya mudah terpancing untuk membalas ketika disakiti.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya pribadi cenderung menunda membantu jika itu menyulitkan saya.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya sering menawarkan bantuan tanpa diminta.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi berpikir sebelum bereaksi saat emosi tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku fleksibel dalam menerima perubahan mendadak.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya hanya membantu jika diminta secara langsung.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya pribadi mudah merasa tidak nyaman dengan perubahan lingkungan.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya mampu menahan amarah dan tetap logis.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi cenderung menunda membantu jika itu menyulitkan saya.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku tetap percaya diri meski hasil belum terlihat.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku khawatir orang lain menilai saya tidak kompeten.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku sering merasa kemampuan saya tidak cukup.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku sering menawarkan bantuan tanpa diminta.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi membantu orang lain bahkan saat saya sibuk.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku cepat menyesuaikan diri dalam situasi baru.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Diriku sering merasa kemampuan saya tidak cukup.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya sulit menahan diri saat emosi muncul.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya cenderung menunda membantu jika itu menyulitkan saya.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku fleksibel dalam menerima perubahan mendadak.", category: "penyesuaian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi tidak suka rutinitas yang terganggu.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Aku merasa puas saat bisa meringankan beban orang lain.", category: "prososial", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku tetap percaya diri meski hasil belum terlihat.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Saya pribadi hanya membantu jika diminta secara langsung.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya yakin dengan keputusan yang saya ambil meskipun orang lain meragukan.", category: "kepercayaan_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Diriku mampu menahan amarah dan tetap logis.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Diriku berpikir sebelum bereaksi saat emosi tinggi.", category: "pengendalian_diri", scoring: "A", points: [1,2,3,4] },
+{ text: "Aku sulit menahan diri saat emosi muncul.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya sering merasa kemampuan saya tidak cukup.", category: "kepercayaan_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya pribadi sering menyesal karena bereaksi spontan.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Saya pribadi merasa tidak berkewajiban menolong orang lain.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku mudah terpancing untuk membalas ketika disakiti.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku hanya membantu jika diminta secara langsung.", category: "prososial", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku sering menyesal karena bereaksi spontan.", category: "pengendalian_diri", scoring: "B", points: [1,2,3,4] },
+{ text: "Diriku tidak suka rutinitas yang terganggu.", category: "penyesuaian_diri", scoring: "B", points: [1,2,3,4] }
+];
+
+answers = new Array(questions.length).fill(null);
+
+function checkPassword() {
+  const input = document.getElementById("passwordInput").value;
+  if (input.toLowerCase() === correctPassword.toLowerCase()) {
+    document.getElementById("login").style.display = "none";
+    document.getElementById("quiz").style.display = "block";
+    startTimer();
+    showQuestion();
+    updateNumberNav();
+  } else {
+    const error = document.getElementById("loginError");
+    error.textContent = "Password salah. Silakan coba lagi.";
+    error.style.display = "block";
+  }
+}
+
+function startTimer() {
+  let timeLeft = 60 * 60;
+  const countdownEl = document.getElementById("countdown");
+  const timer = setInterval(() => {
+    const mins = Math.floor(timeLeft / 60);
+    const secs = timeLeft % 60;
+    countdownEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    timeLeft--;
+    if (timeLeft < 0) {
+      clearInterval(timer);
+      alert("Waktu habis! Tes akan otomatis diselesaikan.");
+      showResult();
+    }
+  }, 1000);
+}
+
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+  const questionBox = document.getElementById("questionBox");
+  let html = `<div><strong>Pertanyaan ${currentQuestion + 1} dari ${questions.length}:</strong><br><br>${q.text}</div><div style="margin-top:10px;">`;
+
+  q.points.forEach(point => {
+    const checked = answers[currentQuestion] === point ? 'checked' : '';
+    const label = point === 4 ? 'Sangat Setuju' : point === 3 ? 'Setuju' : point === 2 ? 'Tidak Setuju' : 'Sangat Tidak Setuju';
+    html += `
+      <label style="display:block; margin-bottom:8px;">
+        <input type="radio" name="answer" value="${point}" ${checked} onclick="selectAnswer(${point})">
+        <span>${label}</span>
+      </label>`;
+  });
+
+  html += `</div>`;
+  questionBox.innerHTML = html;
+  updateNumberNav();
+}
+
+
+
+function selectAnswer(value) {
+  const isFirstTime = answers[currentQuestion] === null;
+  answers[currentQuestion] = value;
+  updateNumberNav();
+  if (isFirstTime && currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    showQuestion();
+  }
+}
+
+
+function nextQuestion() {
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    showQuestion();
+  }
+}
+
+function prevQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    showQuestion();
+  }
+}
+
+function goToQuestion(index) {
+  currentQuestion = index;
+  showQuestion();
+}
+
+function updateNumberNav() {
+  const nav = document.getElementById("numberNav");
+  nav.innerHTML = questions.map((q, i) => `
+    <div class="nav-number ${answers[i] !== null ? 'answered' : ''}" onclick="goToQuestion(${i})">${i+1}</div>
+  `).join("");
+}
+
+function showResult() {
+  const scores = {}, counts = {}, totalScoreRaw = [];
+  let totalCount = 0;
+  questions.forEach((q, i) => {
+    const ans = answers[i];
+    if (ans !== null) {
+      const score = q.scoring === "A" ? ans : 5 - ans;
+      if (!scores[q.category]) { scores[q.category] = 0; counts[q.category] = 0; }
+      scores[q.category] += score;
+      counts[q.category] += 1;
+      totalScoreRaw.push(score);
+      totalCount++;
+    }
+  });
+
+  let finalScore = (totalScoreRaw.reduce((a,b) => a+b, 0) / (totalCount * 4)) * 100;
+  let message = "";
+  if (finalScore >= 95) message = "Perfect!";
+  else if (finalScore >= 90) message = "Sangat baik, selamat kamu cukup memahami tes ini.";
+  else if (finalScore >= 75) message = "Baik.";
+  else if (finalScore >= 60) message = "Cukup baik, ayo tingkatkan pemahaman lagi.";
+  else message = "Kurang, ayo semangat belajar lagi!";
+
+  let output = "<h3>Hasil Tes:</h3><ul>";
+  for (const category in scores) {
+    const avg = (scores[category] / counts[category]).toFixed(2);
+    output += `<li><strong>${category.replace(/_/g, ' ')}:</strong> ${avg}</li>`;
+  }
+  output += "</ul>${scoreInfo}";
+
+  output += `<div style='margin-top:20px; font-size:16px;'>
+    <div style='font-size:24px; color:red; font-weight:bold;'>Nilai Akhir: ${finalScore.toFixed(2)}</div><br>
+    <em>${message}</em>
+  </div>`;
+
+  document.getElementById("result").innerHTML = output;
+}
+</script>
+</body>
+</html>

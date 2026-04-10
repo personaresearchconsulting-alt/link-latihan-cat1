@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persona Research & Consulting | Digital Assessment</title>
+    <style>
+        :root {
+            --midnight-navy: #071023;
+            --gold: #D4AF37;
+            --ivory: #FFFFF0;
+            --panel: #0b1726;
+            --text-muted: #9fb0c8;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Anti-Copy Protocol */
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--midnight-navy) 0%, #041226 100%);
+            color: var(--ivory);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .brand-logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .menu-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .menu-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--ivory);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-item:hover {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: var(--gold);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        .menu-item i {
+            color: var(--gold);
+        }
+
+        /* Lock Screen Overlay */
+        #expired-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: var(--midnight-navy);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .lock-icon {
+            font-size: 4rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+        }
+
+        .wa-contact {
+            margin-top: 50px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;"> <div id="expired-overlay">
+        <div class="lock-icon">🔒</div>
+        <h2>Akses Kedaluwarsa</h2>
+        <p>Masa berlaku sistem ini telah berakhir pada 1 Juli 2026.</p>
+        <p>Silakan hubungi administrator untuk pembaruan.</p>
+    </div>
+
+    <div class="container" id="main-content">
+        <div class="brand-logo">Persona</div>
+        <div class="subtitle">Research & Consulting</div>
+
+        <div class="menu-grid" id="link-container">
+            </div>
+
+        <div class="wa-contact">
+            Official WhatsApp: 0877-4251-5786
+        </div>
+    </div>
+
+    <script>
+        // Data Links
+        const portalLinks = [
+            { name: "Tes Kecerdasan (100 Soal)", url: "tes_kecerdasan_100_60min_dark_protected_v3.html" },
+            { name: "Tes Kepribadian Reflektif", url: "tes_kepribadian_FINAL_VISUAL_WORKING.html" }
+        ];
+
+        // Security: Expiration Date Check (1 Juli 2026)
+        function checkExpiration() {
+            const expiryDate = new Date('2026-07-01T00:00:00');
+            const now = new Date();
+            if (now >= expiryDate) {
+                document.getElementById('expired-overlay').style.display = 'flex';
+                document.getElementById('main-content').style.display = 'none';
+            }
+        }
+
+        // Auto-Shuffle Protocol
+        function shuffleLinks(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function renderLinks() {
+            const container = document.getElementById('link-container');
+            const shuffled = shuffleLinks([...portalLinks]);
+            
+            shuffled.forEach(link => {
+                const anchor = document.createElement('a');
+                anchor.href = link.url;
+                anchor.className = 'menu-item';
+                anchor.innerHTML = `<span>${link.name}</span> <span>→</span>`;
+                container.appendChild(anchor);
+            });
+        }
+
+        // Initialize
+        checkExpiration();
+        renderLinks();
+
+        // Anti-Copy: Disable Key Combinations
+        document.onkeydown = function(e) {
+            if (e.ctrlKey && (e.keyCode === 67 || e.keyCode === 85 || e.keyCode === 73)) {
+                return false;
+            }
+        };
+    </script>
+</body>
+</html>
